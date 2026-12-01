@@ -41,7 +41,9 @@ public class PlayerMovement : MonoBehaviour
     private GameObject lastHidObject;
 
     [Header("UI")]
-    public Image footsteps;
+    public Image walkIcon;
+    public Image sneakIcon;
+    public Image sprintIcon;
 
 
     float verticalRotation = 0f;
@@ -59,8 +61,7 @@ public class PlayerMovement : MonoBehaviour
         cameraBasePosition = playerCamera.localPosition;
         currentCameraHeight = cameraBasePosition.y;
     }
-    
-    // Update is called once per frame
+
     void Update()
     {
         GetPlayerStatus();
@@ -75,9 +76,9 @@ public class PlayerMovement : MonoBehaviour
                 UnHide();
             }
         }
+        UpdateStatusIcon();
         LookAround();
         TransitionCamera();
-        // Debug.Log("Is running = " + is_running + " is crouch = " + is_crouching);
     }
 
     void FixedUpdate()
@@ -100,18 +101,35 @@ public class PlayerMovement : MonoBehaviour
         if (is_running)
         {
             move_multiplier = sprint_multiplier;
-            footsteps.enabled = true;
         }
         else if (is_crouching)
         {
             move_multiplier = crouch_multiplier;
         }
 
-        if (!is_running){
-            footsteps.enabled = false;
-        }
+        controller.SimpleMove(move * (speed * move_multiplier));
+    }
 
-        controller.SimpleMove(move * (speed*move_multiplier));
+    void UpdateStatusIcon()
+    {
+        walkIcon.enabled = false;
+        sneakIcon.enabled = false;
+        sprintIcon.enabled = false;
+
+        if (is_hiding) return;
+
+        if (is_running)
+        {
+            sprintIcon.enabled = true;
+        }
+        else if (is_crouching)
+        {
+            sneakIcon.enabled = true;
+        }
+        else
+        {
+            walkIcon.enabled = true;
+        }
     }
 
     void LookAround()
